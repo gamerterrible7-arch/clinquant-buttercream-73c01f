@@ -1,16 +1,26 @@
 import type { Config } from "@netlify/functions";
 import { db } from "../../db/index.js";
-import { mediaItems, episodes } from "../../db/schema.js";
-import { eq } from "drizzle-orm";
+import { mediaItems, episodes, reviews } from "../../db/schema.js";
+import { eq, sql } from "drizzle-orm";
 import { getSession } from "../lib/session.js";
 
 export default async (req: Request) => {
   if (req.method === "GET") {
     const items = await db.select().from(mediaItems).orderBy(mediaItems.createdAt);
     const eps = await db.select().from(episodes);
+    const ratings = await db
+      .select({
+        mediaItemId: reviews.mediaItemId,
+        count: sql<number>`count(*)::int`,
+        average: sql<number>`round(avg(${reviews.rating})::numeric, 1)::float`,
+      })
+      .from(reviews)
+      .groupBy(reviews.mediaItemId);
+    const ratingById = new Map(ratings.map((r) => [r.mediaItemId, r]));
 
     const result = items.map((item) => ({
       ...item,
+      rating: { count: ratingById.get(item.id)?.count ?? 0, average: ratingById.get(item.id)?.average ?? 0 },
       content: eps
         .filter((ep) => ep.mediaItemId === item.id)
         .sort((a, b) => a.season - b.season || a.episode - b.episode)

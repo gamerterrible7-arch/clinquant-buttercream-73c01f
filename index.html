@@ -170,6 +170,35 @@
             .episode-nav .ep-season { grid-column: 1 / -1; order: -1; }
             .emp-table { display: block; overflow-x: auto; }
         }
+
+        /* BKT Wallet */
+        .vault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .vault-card { background: linear-gradient(135deg, #181824 0%, #10101a 100%); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; }
+        .vault-card.corporate { border-color: rgba(229,169,60,0.5); background: linear-gradient(135deg, #221a0e 0%, #11100c 100%); }
+        .vault-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+        .vault-balance { font-size: 30px; font-weight: 900; color: #fff; margin: 6px 0; font-variant-numeric: tabular-nums; }
+        .vault-balance small { font-size: 14px; color: var(--accent-gold); font-weight: 800; margin-left: 4px; }
+        .wallet-panel { background: #181824; border: 1px solid var(--border-color); border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+        .wallet-panel h5 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+        .wallet-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .tx-in { color: #22ab59; font-weight: 700; white-space: nowrap; }
+        .tx-out { color: #ff4d4d; font-weight: 700; white-space: nowrap; }
+
+        /* Reviews */
+        .review-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 13px; color: var(--text-muted); }
+        .stars { color: var(--accent-gold); letter-spacing: 1px; white-space: nowrap; }
+        .stars .off { color: #3a3a4c; }
+        .review-panel { margin-top: 12px; display: none; flex-direction: column; gap: 10px; }
+        .review-panel.open { display: flex; }
+        .star-picker { display: flex; gap: 2px; }
+        .star-picker button { background: none; border: none; font-size: 24px; line-height: 1; color: #3a3a4c; cursor: pointer; padding: 2px; }
+        .star-picker button.on { color: var(--accent-gold); }
+        .star-picker button:focus-visible { outline: 2px solid var(--accent-gold); border-radius: 4px; }
+        .review-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+        .review-item { background: #0f0f16; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+        .review-item .review-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
+        .review-item p { color: #c8c8da; white-space: pre-wrap; word-break: break-word; }
+        .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
         .pdf-viewer-frame { width: 100%; height: 420px; border: none; background: #fff; border-radius: 6px; }
 
         .card-actions { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -260,6 +289,7 @@
         <div class="tabs-header">
             <button class="tab-btn active" data-tab="publish" onclick="switchAdminTab('publish')">➕ Publish Content</button>
             <button class="tab-btn" data-tab="banners" onclick="switchAdminTab('banners')">🏷️ Manage Banners</button>
+            <button class="tab-btn" data-tab="wallet" onclick="switchAdminTab('wallet')">💰 BKT Wallet</button>
             <button class="tab-btn" id="prTabBtn" style="display:none;" data-tab="pr" onclick="switchAdminTab('pr')">🤝 PR Nominations</button>
             <button class="tab-btn" id="cabinTabBtn" style="display:none;" data-tab="cabin" onclick="switchAdminTab('cabin')">🏛️ <span class="cabin-label">CEO Cabin</span></button>
             <button class="tab-btn" id="freezeTabBtn" style="display:none;" data-tab="freeze" onclick="switchAdminTab('freeze')">🔒 Employee ID Portal</button>
@@ -393,6 +423,69 @@
 
             <h4 style="margin-top:30px; margin-bottom:15px; color:#fff;">Submitted Nominations</h4>
             <div id="prNominationsList" class="cabin-grid"></div>
+        </div>
+
+        <!-- Tab: BKT Wallet -->
+        <div id="tabWallet" class="tab-content" style="display:none;">
+            <h4 style="margin-bottom:6px; color:var(--primary);">BKT Wallet Network</h4>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">
+                Every team member has a permanent BKT wallet number. Send BKT to a colleague using their wallet number or their current NFG account ID.
+            </p>
+            <div id="vaultGrid" class="vault-grid"><p class="nom-meta">Loading wallet…</p></div>
+
+            <div class="wallet-panel">
+                <h5>💸 Send BKT</h5>
+                <p class="nom-meta" style="margin-bottom:12px;">Transfers come out of your personal wallet and settle instantly.</p>
+                <div class="wallet-row">
+                    <div class="form-group">
+                        <label for="txTo">Recipient wallet number or account ID</label>
+                        <input type="text" id="txTo" class="form-control account-id" list="walletDirectory" maxlength="40" autocomplete="off" spellcheck="false" placeholder="BKT-XXXX-XXXX-XXXX">
+                    </div>
+                    <div class="form-group"><label for="txAmount">Amount (BKT)</label><input type="text" id="txAmount" class="form-control" inputmode="numeric" placeholder="e.g. 25,000"></div>
+                    <div class="form-group"><label for="txMemo">Memo</label><input type="text" id="txMemo" class="form-control" maxlength="280" placeholder="What it's for, e.g. Team lunch"></div>
+                </div>
+                <button class="btn" id="txSendBtn" onclick="sendTransfer()">Send BKT</button>
+            </div>
+            <datalist id="walletDirectory"></datalist>
+
+            <div id="payrollMatrix" style="display:none;">
+                <div class="wallet-panel" style="border-color:rgba(229,169,60,0.4);">
+                    <h5>🗓️ Automated Payroll Routing</h5>
+                    <div id="payrollStatus" class="nom-meta" style="margin:8px 0 12px;"></div>
+                    <button class="btn btn-secondary btn-sm" id="payrollRunBtn" onclick="runPayrollNow()" style="display:none;">Collect this month's salary now</button>
+                </div>
+                <div class="wallet-panel" style="border-color:rgba(229,169,60,0.4);">
+                    <h5>💼 Salary &amp; Loan Distribution</h5>
+                    <p class="nom-meta" style="margin-bottom:12px;">Pay salaries or issue loans to executives and staff from the corporate vault or your personal funds.</p>
+                    <div class="wallet-row">
+                        <div class="form-group">
+                            <label for="distRecipient">Recipient</label>
+                            <select id="distRecipient" class="form-control" onchange="document.getElementById('distTo').value = this.value"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="distTo">Wallet number or account ID</label>
+                            <input type="text" id="distTo" class="form-control account-id" maxlength="40" autocomplete="off" spellcheck="false" placeholder="BKT-XXXX-XXXX-XXXX">
+                        </div>
+                        <div class="form-group">
+                            <label for="distKind">Type</label>
+                            <select id="distKind" class="form-control"><option value="salary">Salary</option><option value="loan">Loan</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="distSource">Pay from</label>
+                            <select id="distSource" class="form-control"><option value="corporate">Corporate Vault</option><option value="personal">My Personal Funds</option></select>
+                        </div>
+                        <div class="form-group"><label for="distAmount">Amount (BKT)</label><input type="text" id="distAmount" class="form-control" inputmode="numeric" placeholder="e.g. 2,500,000"></div>
+                        <div class="form-group"><label for="distMemo">Memo</label><input type="text" id="distMemo" class="form-control" maxlength="280" placeholder="e.g. December salary"></div>
+                    </div>
+                    <button class="btn btn-success" id="distSendBtn" onclick="distributeFunds()">Distribute Funds</button>
+                </div>
+            </div>
+
+            <h4 style="margin:25px 0 5px; color:#fff;">Transaction History</h4>
+            <table class="emp-table">
+                <thead><tr><th>Date</th><th>Type</th><th>From</th><th>To</th><th>Memo</th><th style="text-align:right;">Amount</th></tr></thead>
+                <tbody id="walletTxBody"></tbody>
+            </table>
         </div>
 
         <!-- Tab: CEO Cabin (Mubashir Holmes & Hassan Nolan) -->
@@ -836,6 +929,9 @@
         } else if (tab === 'banners') {
             document.getElementById('tabBanners').style.display = 'block';
             loadAdminBanners();
+        } else if (tab === 'wallet') {
+            document.getElementById('tabWallet').style.display = 'block';
+            loadWallet();
         } else if (tab === 'pr') {
             document.getElementById('tabPr').style.display = 'block';
             loadPrNominations();
@@ -1022,6 +1118,219 @@
         if (!ok) return alert(data?.error || 'Rotation failed.');
         alert(`Rotation complete: ${data.rotated.length} staff ID(s) reissued.`);
         loadCeoCabin();
+    }
+
+    // BKT Wallet network
+    const fmtBkt = n => Number(n || 0).toLocaleString('en-US');
+    const TX_LABELS = { genesis: 'Vault Genesis', transfer: 'P2P Transfer', payroll: 'Auto Payroll', salary: 'Salary', loan: 'Loan' };
+    let walletState = null;
+
+    function vaultCardHtml(label, wallet, extraClass = '') {
+        return `<div class="vault-card ${extraClass}">
+                <div class="vault-label">${label}</div>
+                <div class="vault-balance">${fmtBkt(wallet.balance)}<small>BKT</small></div>
+                <span class="account-id">${escHtml(wallet.walletNumber)}</span>
+            </div>`;
+    }
+
+    function partyLabel(p) {
+        if (!p) return '<span class="nom-meta">Minted</span>';
+        return `${escHtml(p.ownerName)}<div class="nom-meta">${escHtml(p.walletNumber)}</div>`;
+    }
+
+    async function loadWallet() {
+        const grid = document.getElementById('vaultGrid');
+        const { ok, data } = await staffApi('/api/wallet');
+        if (!ok) { grid.innerHTML = `<p class="nom-meta">${escHtml(data?.error || 'Could not load wallet.')}</p>`; return; }
+        walletState = data;
+
+        grid.innerHTML = vaultCardHtml('Personal Funds', data.personal)
+            + (data.corporate ? vaultCardHtml('🏛️ Corporate Vault', data.corporate, 'corporate') : '');
+
+        document.getElementById('walletDirectory').innerHTML = data.directory
+            .map(d => `<option value="${escHtml(d.walletNumber)}">${escHtml(d.name)}</option>`).join('');
+
+        const myIds = [data.personal.id, data.corporate?.id].filter(Boolean);
+        document.getElementById('walletTxBody').innerHTML = data.transactions.map(t => {
+            const outgoing = myIds.includes(t.fromWalletId) && !myIds.includes(t.toWalletId);
+            const internal = myIds.includes(t.fromWalletId) && myIds.includes(t.toWalletId);
+            const cls = internal ? '' : outgoing ? 'tx-out' : 'tx-in';
+            const sign = internal ? '' : outgoing ? '−' : '+';
+            return `<tr>
+                <td class="nom-meta">${new Date(t.createdAt).toLocaleString()}</td>
+                <td>${escHtml(TX_LABELS[t.kind] || t.kind)}</td>
+                <td>${partyLabel(t.from)}</td>
+                <td>${partyLabel(t.to)}</td>
+                <td class="nom-meta">${escHtml(t.memo || '')}</td>
+                <td style="text-align:right;" class="${cls}">${sign}${fmtBkt(t.amount)} BKT</td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="6" class="nom-meta">No transactions yet.</td></tr>';
+
+        const matrix = document.getElementById('payrollMatrix');
+        matrix.style.display = data.payroll ? 'block' : 'none';
+        if (data.payroll) {
+            const p = data.payroll;
+            const thisMonth = p.currentPeriodPaid
+                ? '✅ This month\'s salary has been deposited.'
+                : p.currentPeriodDue ? '⚠️ This month\'s salary is due but not yet deposited.' : 'This month\'s salary is scheduled.';
+            document.getElementById('payrollStatus').innerHTML =
+                `<strong style="color:var(--accent-gold);">${fmtBkt(p.amount)} BKT</strong> is deposited automatically from the Corporate Vault into your personal funds on the ${p.day}th of every month.<br>
+                 ${thisMonth} Next scheduled deposit: <strong>${new Date(p.nextDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</strong>.`;
+            document.getElementById('payrollRunBtn').style.display = (p.currentPeriodDue && !p.currentPeriodPaid) ? 'inline-flex' : 'none';
+
+            const sel = document.getElementById('distRecipient');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="">— Select a team member —</option>' + data.directory
+                .map(d => `<option value="${escHtml(d.walletNumber)}">${escHtml(d.name)} · ${escHtml(d.title || d.role.replace('_', '-').toUpperCase())}</option>`).join('');
+            sel.value = prev;
+        }
+    }
+
+    async function walletAction(body, btnId, describe) {
+        const btn = document.getElementById(btnId);
+        btn.disabled = true;
+        try {
+            const { ok, data } = await staffApi('/api/wallet', { method: 'POST', body: JSON.stringify(body) });
+            if (!ok) { alert(data?.error || 'Transaction failed.'); return false; }
+            alert(describe(data));
+            await loadWallet();
+            return true;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function sendTransfer() {
+        const to = document.getElementById('txTo').value.trim();
+        const amount = document.getElementById('txAmount').value.trim();
+        const memo = document.getElementById('txMemo').value.trim();
+        if (!to || !amount) return alert('Enter a recipient and an amount.');
+        if (!confirm(`Send ${amount} BKT to ${to}?`)) return;
+        const done = await walletAction({ action: 'transfer', to, amount, memo }, 'txSendBtn',
+            d => `Sent ${fmtBkt(d.transaction.amount)} BKT to ${d.recipient.name}.`);
+        if (done) ['txTo', 'txAmount', 'txMemo'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    async function distributeFunds() {
+        const to = document.getElementById('distTo').value.trim();
+        const amount = document.getElementById('distAmount').value.trim();
+        const kind = document.getElementById('distKind').value;
+        const source = document.getElementById('distSource').value;
+        const memo = document.getElementById('distMemo').value.trim();
+        if (!to || !amount) return alert('Choose a recipient and enter an amount.');
+        const from = source === 'corporate' ? 'the Corporate Vault' : 'your personal funds';
+        if (!confirm(`Pay ${amount} BKT as a ${kind} to ${to} from ${from}?`)) return;
+        const done = await walletAction({ action: 'distribute', to, amount, kind, source, memo }, 'distSendBtn',
+            d => `${kind === 'loan' ? 'Loan' : 'Salary'} of ${fmtBkt(d.transaction.amount)} BKT paid to ${d.recipient.name}.`);
+        if (done) ['distTo', 'distAmount', 'distMemo', 'distRecipient'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    async function runPayrollNow() {
+        await walletAction({ action: 'run_payroll' }, 'payrollRunBtn', d =>
+            d.status === 'paid' ? 'Monthly salary deposited into your personal funds.'
+            : d.status === 'already_paid' ? 'This month\'s salary was already deposited.'
+            : 'Salary is not due until the 6th.');
+    }
+
+    // Community reviews & ratings
+    function starsHtml(value) {
+        const full = Math.round(value);
+        return `<span class="stars" aria-label="${value} out of 5 stars">${'★'.repeat(full)}<span class="off">${'★'.repeat(5 - full)}</span></span>`;
+    }
+
+    function reviewSummaryText(r) {
+        return r.count ? `${starsHtml(r.average)} <strong style="color:#fff;">${r.average.toFixed(1)}</strong> · ${r.count} review${r.count === 1 ? '' : 's'}` : 'No reviews yet — be the first';
+    }
+
+    function buildReviewSection(item) {
+        const r = item.rating || { count: 0, average: 0 };
+        return `<div class="review-summary">
+                <span id="reviewSummary-${item.id}">${reviewSummaryText(r)}</span>
+                <button class="btn btn-secondary btn-sm" onclick="toggleReviews(${item.id})" aria-expanded="false" id="reviewToggle-${item.id}">💬 Reviews</button>
+            </div>
+            <div class="review-panel" id="reviewPanel-${item.id}">
+                <div style="position:relative;">
+                    <div class="star-picker" role="radiogroup" aria-label="Your rating" id="starPicker-${item.id}" data-value="0">
+                        ${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="false" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="pickStar(${item.id}, ${n})">★</button>`).join('')}
+                    </div>
+                    <input type="text" id="reviewName-${item.id}" class="form-control" maxlength="60" placeholder="Your name (optional)" style="margin:8px 0;">
+                    <textarea id="reviewComment-${item.id}" class="form-control" rows="2" maxlength="1000" placeholder="What did you think?"></textarea>
+                    <input type="text" id="reviewWebsite-${item.id}" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <button class="btn btn-sm" style="margin-top:8px;" id="reviewSubmit-${item.id}" onclick="submitReview(${item.id})">Post Review</button>
+                </div>
+                <div class="review-list" id="reviewList-${item.id}"></div>
+            </div>`;
+    }
+
+    function pickStar(itemId, value) {
+        const picker = document.getElementById(`starPicker-${itemId}`);
+        picker.dataset.value = value;
+        picker.querySelectorAll('button').forEach((b, i) => {
+            b.classList.toggle('on', i < value);
+            b.setAttribute('aria-checked', String(i + 1 === value));
+        });
+    }
+
+    async function toggleReviews(itemId) {
+        const panel = document.getElementById(`reviewPanel-${itemId}`);
+        const open = panel.classList.toggle('open');
+        document.getElementById(`reviewToggle-${itemId}`).setAttribute('aria-expanded', String(open));
+        if (open) loadReviews(itemId);
+    }
+
+    async function loadReviews(itemId) {
+        const list = document.getElementById(`reviewList-${itemId}`);
+        list.innerHTML = '<p class="nom-meta">Loading reviews…</p>';
+        const res = await fetch(`/api/reviews?mediaItemId=${itemId}`);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) { list.innerHTML = '<p class="nom-meta">Could not load reviews.</p>'; return; }
+
+        const item = catalog.find(c => c.id === itemId);
+        if (item) item.rating = { count: data.count, average: data.average };
+        document.getElementById(`reviewSummary-${itemId}`).innerHTML = reviewSummaryText(data);
+
+        const canModerate = isExecutiveUser();
+        list.innerHTML = data.reviews.map(r => `<div class="review-item">
+                <div class="review-head">
+                    <span><strong style="color:#fff;">${escHtml(r.authorName)}</strong> ${starsHtml(r.rating)}</span>
+                    <span class="nom-meta">${formatDate(r.createdAt)}${canModerate ? ` <button class="btn btn-danger btn-sm" onclick="deleteReview(${r.id}, ${itemId})" aria-label="Remove review">✖</button>` : ''}</span>
+                </div>
+                ${r.comment ? `<p>${escHtml(r.comment)}</p>` : ''}
+            </div>`).join('') || '<p class="nom-meta">No reviews yet.</p>';
+    }
+
+    async function submitReview(itemId) {
+        const rating = Number(document.getElementById(`starPicker-${itemId}`).dataset.value);
+        if (!rating) return alert('Tap a star to choose your rating.');
+        const btn = document.getElementById(`reviewSubmit-${itemId}`);
+        btn.disabled = true;
+        try {
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mediaItemId: itemId,
+                    rating,
+                    authorName: document.getElementById(`reviewName-${itemId}`).value.trim(),
+                    comment: document.getElementById(`reviewComment-${itemId}`).value.trim(),
+                    website: document.getElementById(`reviewWebsite-${itemId}`).value
+                })
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) return alert(data?.error || 'Could not post your review.');
+            document.getElementById(`reviewComment-${itemId}`).value = '';
+            pickStar(itemId, 0);
+            loadReviews(itemId);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function deleteReview(id, itemId) {
+        if (!confirm('Remove this review?')) return;
+        const { ok, data } = await staffApi(`/api/reviews?id=${id}`, { method: 'DELETE' });
+        if (!ok) return alert(data?.error || 'Could not remove review.');
+        loadReviews(itemId);
     }
 
     // Form mode & upload
@@ -1421,6 +1730,7 @@
                     <div class="card-meta">Genre: <strong>${escHtml(item.genre)}</strong></div>
                     <div class="card-desc">${escHtml(item.description)}</div>
                     ${playerContentHtml}
+                    ${buildReviewSection(item)}
                 </div>
             `;
 
